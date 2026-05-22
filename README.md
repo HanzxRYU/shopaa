@@ -23,8 +23,8 @@ This project fetches product data from API and displays it in a beautiful grid l
 
 <!-- Replace the link below with your image -->
 
-![App Preview](<img width="621" height="939" alt="Screenshot 2026-05-22 101612" src="https://github.com/user-attachments/assets/a6a8a8cb-fb2f-4cb5-872f-8ccf6db8acb6" />
-)
+![App Preview]
+(<img width="621" height="939" alt="Screenshot 2026-05-22 101612" src="https://github.com/user-attachments/assets/a6a8a8cb-fb2f-4cb5-872f-8ccf6db8acb6" />
 
 ---
 
