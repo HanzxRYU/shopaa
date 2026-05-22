@@ -7,16 +7,25 @@ void main() {
 }
 
 class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      home: HomePage(),
       debugShowCheckedModeBanner: false,
+      title: "Shop UI",
+      theme: ThemeData(
+        fontFamily: "Poppins",
+        scaffoldBackgroundColor: const Color(0xfff5f5f5),
+      ),
+      home: const HomePage(),
     );
   }
 }
 
 class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+
   @override
   State<HomePage> createState() => _HomePageState();
 }
@@ -31,155 +40,312 @@ class _HomePageState extends State<HomePage> {
     getData();
   }
 
-  // 🔥 AMBIL DATA API
-  void getData() async {
-    var url = Uri.parse("https://dummyjson.com/products");
-    var response = await http.get(url);
+  // 🔥 GET DATA API
+  Future<void> getData() async {
+    try {
+      var url = Uri.parse("https://dummyjson.com/products");
+      var response = await http.get(url);
 
-    if (response.statusCode == 200) {
-      var data = jsonDecode(response.body);
+      if (response.statusCode == 200) {
+        var data = jsonDecode(response.body);
 
-      setState(() {
-        products = data['products'];
-        isLoading = false;
-      });
+        setState(() {
+          products = data['products'];
+          isLoading = false;
+        });
+      }
+    } catch (e) {
+      print(e);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[200],
 
-      // 🔝 APPBAR + SEARCH BAR
+      // 🔝 APPBAR
       appBar: AppBar(
-        backgroundColor: Colors.orange,
+        backgroundColor: Colors.white,
+        elevation: 0,
+        titleSpacing: 12,
         title: Container(
-          height: 40,
-          padding: EdgeInsets.symmetric(horizontal: 10),
+          height: 45,
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(8),
+            color: Colors.grey.shade200,
+            borderRadius: BorderRadius.circular(14),
           ),
-          child: Row(
-            children: [
-              Icon(Icons.search, color: Colors.grey),
-              SizedBox(width: 8),
-              Text(
-                "Cari produk...",
-                style: TextStyle(color: Colors.grey),
+          child: TextField(
+            decoration: InputDecoration(
+              hintText: "Cari produk...",
+              border: InputBorder.none,
+              prefixIcon: Icon(
+                Icons.search,
+                color: Colors.grey,
               ),
-            ],
+              contentPadding:
+                  EdgeInsets.symmetric(vertical: 12),
+            ),
           ),
         ),
         actions: [
-          Icon(Icons.shopping_cart),
-          SizedBox(width: 10),
-          Icon(Icons.chat),
-          SizedBox(width: 10),
+          Icon(
+            Icons.shopping_cart_outlined,
+            color: Colors.black,
+          ),
+          SizedBox(width: 15),
+          Icon(
+            Icons.notifications_none,
+            color: Colors.black,
+          ),
+          SizedBox(width: 15),
         ],
       ),
 
       // 📦 BODY
       body: isLoading
-          ? Center(child: CircularProgressIndicator())
+          ? const Center(
+              child: CircularProgressIndicator(),
+            )
           : GridView.builder(
-              padding: EdgeInsets.all(10),
+              padding: const EdgeInsets.all(12),
               itemCount: products.length,
+
+              // 🔥 FIX OVERFLOW
               gridDelegate:
-                  SliverGridDelegateWithFixedCrossAxisCount(
+                  const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
-                crossAxisSpacing: 10,
-                mainAxisSpacing: 10,
-                childAspectRatio: 0.7,
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
+                childAspectRatio: 0.62,
               ),
+
               itemBuilder: (context, index) {
                 var item = products[index];
 
                 return Container(
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius:
+                        BorderRadius.circular(18),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black12,
+                        blurRadius: 8,
+                        offset: Offset(0, 4),
+                      ),
+                    ],
                   ),
+
                   child: Column(
                     crossAxisAlignment:
                         CrossAxisAlignment.start,
                     children: [
-                      // 🖼️ GAMBAR
-                      ClipRRect(
-                        borderRadius: BorderRadius.vertical(
-                            top: Radius.circular(10)),
-                        child: Image.network(
-                          item['thumbnail'],
-                          height: 120,
-                          width: double.infinity,
-                          fit: BoxFit.cover,
-                        ),
-                      ),
 
-                      Padding(
-                        padding: EdgeInsets.all(8),
-                        child: Column(
-                          crossAxisAlignment:
-                              CrossAxisAlignment.start,
+                      // 🖼 IMAGE
+                      Expanded(
+                        flex: 5,
+                        child: Stack(
                           children: [
-                            // 📝 NAMA
-                            Text(
-                              item['title'],
-                              maxLines: 2,
-                              overflow:
-                                  TextOverflow.ellipsis,
-                              style: TextStyle(
-                                  fontWeight:
-                                      FontWeight.bold),
+                            ClipRRect(
+                              borderRadius:
+                                  const BorderRadius.vertical(
+                                top: Radius.circular(18),
+                              ),
+                              child: Image.network(
+                                item['thumbnail'],
+                                width: double.infinity,
+                                height: double.infinity,
+                                fit: BoxFit.cover,
+
+                                loadingBuilder:
+                                    (context, child,
+                                        loadingProgress) {
+                                  if (loadingProgress ==
+                                      null) {
+                                    return child;
+                                  }
+
+                                  return const Center(
+                                    child:
+                                        CircularProgressIndicator(),
+                                  );
+                                },
+
+                                errorBuilder:
+                                    (context, error,
+                                        stackTrace) {
+                                  return const Center(
+                                    child: Icon(
+                                      Icons.image_not_supported,
+                                      size: 40,
+                                      color: Colors.grey,
+                                    ),
+                                  );
+                                },
+                              ),
                             ),
 
-                            SizedBox(height: 5),
-
-                            // ⭐ RATING
-                            Text(
-                              "Rating: ${item['rating']}",
-                              style: TextStyle(
-                                  fontSize: 12),
-                            ),
-
-                            SizedBox(height: 5),
-
-                            // 💰 HARGA
-                            Text(
-                              "Rp ${item['price']}",
-                              style: TextStyle(
-                                  color: Colors.red,
-                                  fontWeight:
-                                      FontWeight.bold),
-                            ),
-
-                            SizedBox(height: 5),
-
-                            // 📦 STOCK
-                            Text(
-                              "Stock: ${item['stock']}",
-                              style: TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.grey),
+                            // ❤️ FAVORITE
+                            Positioned(
+                              top: 10,
+                              right: 10,
+                              child: Container(
+                                padding:
+                                    const EdgeInsets.all(6),
+                                decoration:
+                                    const BoxDecoration(
+                                  color: Colors.white,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.favorite_border,
+                                  size: 18,
+                                ),
+                              ),
                             ),
                           ],
                         ),
-                      )
+                      ),
+
+                      // 📄 DETAIL
+                      Expanded(
+                        flex: 5,
+                        child: Padding(
+                          padding:
+                              const EdgeInsets.all(10),
+                          child: Column(
+                            crossAxisAlignment:
+                                CrossAxisAlignment
+                                    .start,
+                            children: [
+
+                              // 📝 TITLE
+                              Text(
+                                item['title'],
+                                maxLines: 2,
+                                overflow:
+                                    TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontWeight:
+                                      FontWeight.bold,
+                                  fontSize: 14,
+                                ),
+                              ),
+
+                              const SizedBox(height: 5),
+
+                              // ⭐ RATING
+                              Row(
+                                children: [
+                                  const Icon(
+                                    Icons.star,
+                                    color: Colors.orange,
+                                    size: 15,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    "${item['rating']}",
+                                    style:
+                                        const TextStyle(
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                ],
+                              ),
+
+                              const SizedBox(height: 5),
+
+                              // 💰 PRICE
+                              Text(
+                                "\$${item['price']}",
+                                style: const TextStyle(
+                                  color: Colors.red,
+                                  fontSize: 17,
+                                  fontWeight:
+                                      FontWeight.bold,
+                                ),
+                              ),
+
+                              const SizedBox(height: 3),
+
+                              // 📦 STOCK
+                              Text(
+                                "Stock: ${item['stock']}",
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: Colors.grey,
+                                ),
+                              ),
+
+                              const Spacer(),
+
+                              // 🛒 BUTTON
+                              SizedBox(
+                                width: double.infinity,
+                                height: 38,
+                                child: ElevatedButton(
+                                  onPressed: () {},
+
+                                  style:
+                                      ElevatedButton
+                                          .styleFrom(
+                                    backgroundColor:
+                                        Colors.orange,
+                                    elevation: 0,
+                                    shape:
+                                        RoundedRectangleBorder(
+                                      borderRadius:
+                                          BorderRadius
+                                              .circular(
+                                                  12),
+                                    ),
+                                  ),
+
+                                  child: const Text(
+                                    "Add to Cart",
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 12,
+                                      fontWeight:
+                                          FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 );
               },
             ),
 
-      // 🔻 BOTTOM NAV
+      // 🔻 BOTTOM NAVIGATION
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: 0,
-        items: [
+        selectedItemColor: Colors.orange,
+        unselectedItemColor: Colors.grey,
+        type: BottomNavigationBarType.fixed,
+
+        items: const [
           BottomNavigationBarItem(
-              icon: Icon(Icons.home), label: "Home"),
+            icon: Icon(Icons.home),
+            label: "Home",
+          ),
           BottomNavigationBarItem(
-              icon: Icon(Icons.person), label: "Akun"),
+            icon: Icon(Icons.favorite_border),
+            label: "Wishlist",
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.shopping_cart_outlined),
+            label: "Cart",
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.person_outline),
+            label: "Profile",
+          ),
         ],
       ),
     );
